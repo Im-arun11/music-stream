@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
 import '../models/song.dart';
 import '../models/artist.dart';
 import '../models/album.dart';
 import '../models/search_response.dart';
 import '../services/api_service.dart';
+import '../services/player_controller.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -327,7 +329,13 @@ class _SearchScreenState extends State<SearchScreen> {
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: () {
-              // TODO: play song or show details
+              // Tap a search result → load all visible songs as queue.
+              final songs = _searchResults?.songs ?? [];
+              if (songs.isEmpty) return;
+              final index = songs.indexOf(song);
+              context
+                  .read<PlayerController>()
+                  .playQueue(songs, startIndex: index >= 0 ? index : 0);
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -399,7 +407,7 @@ class _SearchScreenState extends State<SearchScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: _searchResults!.artists.length,
         itemBuilder: (context, index) {
-          final artist = _searchResults!.artists[index];
+          final Artist artist = _searchResults!.artists[index];
           return Padding(
             padding: const EdgeInsets.only(right: 18),
             child: GestureDetector(
@@ -502,7 +510,7 @@ class _SearchScreenState extends State<SearchScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: _searchResults!.albums.length,
         itemBuilder: (context, index) {
-          final album = _searchResults!.albums[index];
+          final Album album = _searchResults!.albums[index];
           return Padding(
             padding: const EdgeInsets.only(right: 14),
             child: GestureDetector(

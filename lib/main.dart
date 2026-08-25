@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import 'services/player_controller.dart';
 import 'theme/app_theme.dart';
 import 'widgets/main_shell.dart';
 
@@ -21,11 +24,16 @@ class MusicApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Measure',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
-      home: const MainShell(),
+    // PlayerController is provided above MaterialApp so it is reachable from
+    // every route pushed onto the Navigator — including the FullPlayerScreen.
+    return ChangeNotifierProvider(
+      create: (_) => PlayerController(),
+      child: MaterialApp(
+        title: 'Measure',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: const MainShell(),
+      ),
     );
   }
 }
